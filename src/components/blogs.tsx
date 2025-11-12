@@ -1,37 +1,30 @@
 'use client'
 
 import { useState, useEffect } from "react"
+import { getAllPosts } from "@/lib/blog"
+import { Post } from "@/types/post"
+import { deletePost as deletePostHelper } from "@/lib/blog"
 
-type Post = {
-    id?: number,
-    title: string,
-    content: string
-}
+// type Post = {
+//     id?: number,
+//     title: string,
+//     content: string
+// }
 
-export default function Blogs() {
-    const [posts, setPosts] = useState<Post[]>([])
-
-    useEffect(() => {
-        fetch("/api/blog").then(r => r.json()).then(data => setPosts(data))
-    }, [])
+export default function Blogs(props: {refreshPosts: ()=>void, posts: Post[]}) {
 
     function deletePost(id: number | undefined) {
         if (id) {
-            fetch("api/blog",
-                {
-                    method: "DELETE",
-                    body: JSON.stringify({ id: id })
-                }
-            )
+           deletePostHelper(id).then(()=>props.refreshPosts())
         }
     }
 
     return (
         <div>
             {
-                posts.map((post, i) => (
+                props.posts.map((post, i) => (
                     <div key={i}>
-                        <h5>{post.title}</h5>
+                        <h5><a>{post.title}</a></h5>
                         <div>{post.content}</div>
                         <button onClick={()=>deletePost(post.id)}>Delete Post</button>
                         <hr />

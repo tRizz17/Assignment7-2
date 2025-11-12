@@ -1,16 +1,15 @@
 'use client'
 
 import { useState } from "react"
+import { createPost as createPostHelper } from "@/lib/blog"
 
-export default function NewBlog(){
+
+export default function NewBlog(props: {refreshPosts: ()=>void}){
     const [title, setTitle] = useState<string>("")
     const [content, setContent] = useState<string>("")
 
     function createPost(){
-        fetch("/api/blog", {
-            method: "POST",
-            body: JSON.stringify({title: title, content: content})
-        })
+        createPostHelper({title: title, content: content}).then(()=> props.refreshPosts())
     }
 
     return (
